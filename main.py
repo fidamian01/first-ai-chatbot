@@ -81,6 +81,16 @@ def update_memory(key, value):
     connection.commit()
 
 
+def clear_conversation_history():
+    conversation_history.clear()
+
+    connection.execute("DELETE FROM messages")
+
+    connection.commit()
+
+    print("conversation history succesfully cleared.")
+
+
 def get_memories():
     saved_memories = connection.execute(
         "SELECT memory_key, memory_value From user_memory"
@@ -112,8 +122,12 @@ def handle_memory_commands(user_message):
         return True
     if message == "forget my learning style":
         delete_memory("learning_style")
-        print("Your learning style memory has been deleted.")
+        clear_conversation_history()
+
+        print("Your learning style and conversation history have been cleared.")
+
         return True
+
     return False
 
 
@@ -275,6 +289,10 @@ for role, message in saved_messages:
     conversation_history.append({"role": role, "parts": [{"text": message}]})
 print(f"Loaded {len(conversation_history)} previous messages.")
 
+for role, message in saved_messages:
+    if "practical coding exercises" in message.lower():
+        print(role, message)
+
 # Chatbot personality
 system_instruction = """
 You are a friendly and patient Python and AI Engineering tutor.
@@ -386,5 +404,6 @@ while True:
             print("Memory updated successfully.")
     except Exception as e:
         print("Memory update error", e)
+
 
 connection.close()
