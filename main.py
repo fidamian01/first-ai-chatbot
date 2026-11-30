@@ -370,6 +370,11 @@ while True:
         print("Please enter a message")
         continue
 
+    command_handled = handle_memory_commands(question)
+
+    if command_handled:
+        continue
+
     answer = ask_ai(question)
 
     print("\nAI:", answer)
