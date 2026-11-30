@@ -100,6 +100,23 @@ def display_memories():
         print(f"-{key.replace('_', ' ').title()}: {value}")
 
 
+def handle_memory_commands(user_message):
+    message = user_message.lower().strip()
+
+    if message in [
+        "show my memories",
+        "what do you remember about me",
+        "show what you know about me",
+    ]:
+        display_memories()
+        return True
+    if message == "forget my learning style":
+        delete_memory("learning_style")
+        print("Your learning style memory has been deleted.")
+        return True
+    return False
+
+
 def get_memory_context():
     memories = get_memories()
 
@@ -364,62 +381,5 @@ while True:
             print("Memory updated successfully.")
     except Exception as e:
         print("Memory update error", e)
-
-
-# Test memory extraction
-
-test_messages = [
-    "My name is Ini",
-    "I prefer learning through practical coding exercises",
-    "What if I wanted to become a data scientist?",
-    "I might start learning Java next year",
-    "I am interested in machine learning",
-]
-
-for message in test_messages:
-    print("\nUser message:", message)
-
-    result = extract_memories(message)
-
-    print("Extracted memory:", result)
-
-
-# Test memory validation
-
-print("\nTesting memory validation...")
-
-test_data = {
-    "name": "Ini",
-    "learning_goal": "Python and AI Engineering",
-    "learning_style": "   practical coding exercises   ",
-    "occupation": "",
-    "interests": "unknown",
-    "password": "123456",
-    "extra_information": "some random information",
-}
-
-result = validate_memories(test_data)
-
-print("Validated memories:", result)
-
-print("\nMemories before deletion:")
-print(get_memories())
-
-delete_memory("learning_style")
-
-print("\nMemories after deletion:")
-print(get_memories())
-
-
-print("\nTesting memory update...")
-
-update_memory("learning_goal", "AI Engineering and Machine Learning")
-
-print("\nMemories after update:")
-print(get_memories())
-
-print("\nTesting memory display...")
-
-display_memories()
 
 connection.close()
