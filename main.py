@@ -111,6 +111,14 @@ def display_memories():
         print(f"-{key.replace('_', ' ').title()}: {value}")
 
 
+def detect_memory_delete_command(message):
+    pattern = r"(forget|delete|remove).*learning\s+(style|preference)"
+
+    match = re.search(pattern, message, re.IGNORECASE)
+
+    return match is not None
+
+
 def handle_memory_commands(user_message):
     message = user_message.lower().strip()
 
@@ -121,8 +129,16 @@ def handle_memory_commands(user_message):
     ]:
         display_memories()
         return True
-    if message == "forget my learning style":
+    # Delete learning style command
+    if detect_memory_delete_command(message):
+        memories = dict(get_memories())
+
+        if "learning_style" not in memories:
+            print("No learning style memory was found.")
+            return True
+
         delete_memory("learning_style")
+
         clear_conversation_history()
 
         print("Your learning style and conversation history have been cleared.")
