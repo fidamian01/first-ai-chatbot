@@ -435,4 +435,28 @@ while True:
         print("Memory update error", e)
 
 
+messages = [
+    "I don't want you to remember my name anymore",
+    "I do not want you to remember my learning goal",
+    "I don't want you to remember my occupation",
+]
+
+pattern = (
+    r"i (?:don't|do not) want you to remember my "
+    r"(name|learning goal|learning style|occupation|interests)"
+)
+
+for message in messages:
+    match = re.search(pattern, message, re.IGNORECASE)
+
+    if match:
+        category = match.group(1)
+        memory_key = category.replace(" ", "_")
+
+        print(f"Detected memory: {memory_key}")
+
+    else:
+        print("No memory deletion request detected.")
+
+
 connection.close()
