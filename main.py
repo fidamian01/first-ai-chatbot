@@ -113,12 +113,42 @@ def display_memories():
 
 def detect_memory_delete_command(message):
 
-    pattern = r"(forget|delete|remove).*?(name|learning goal|learning style|occupation|interests)"
+    # Normalise common typing variations
+    message = message.lower().strip()
 
-    match = re.search(pattern, message, re.IGNORECASE)
+    message = message.replace("dont", "don't")
+    message = message.replace("yo remember", "to remember")
+    message = message.replace("remeber", "remember")
+
+    # Pattern 1: Direct deletion commands
+    direct_pattern = (
+        r"\b(?:forget|delete|remove|erase)"
+        r"\b.*?\b"
+        r"(name|learning goal|learning style|occupation|interests)\b"
+    )
+
+    # Pattern 2: Natural-language deletion requests
+    natural_pattern = (
+        r"\bi (?:don't|do not) want you to remember my "
+        r"(name|learning goals?|learning style|occupation|interests)\b"
+    )
+
+    # Check direct commands
+    match = re.search(direct_pattern, message, re.IGNORECASE)
 
     if match:
-        return match.group(2)
+        return match.group(1).replace(" ", "_")
+
+    # Check natural-language requests
+    match = re.search(natural_pattern, message, re.IGNORECASE)
+
+    if match:
+        category = match.group(1)
+
+        # Convert plural to the database's singular key
+        category = category.replace(" goals", " goal")
+
+        return category.replace(" ", "_")
 
     return None
 
@@ -136,24 +166,21 @@ def handle_memory_commands(user_message):
         display_memories()
         return True
 
-    # Detect memory deletion requests
-    category = detect_memory_delete_command(message)
+    # Detect memory deletion request
+    memory_key = detect_memory_delete_command(message)
 
-    if category:
-        # Convert category into database key
-        memory_key = category.replace(" ", "_")
-
-        # Check whether the memory exists
+    if memory_key:
         memories = dict(get_memories())
 
+        # Check whether memory exists
         if memory_key not in memories:
-            print(f"No {category} memory was found.")
+            print(f"No {memory_key.replace('_', ' ')} memory was found.")
             return True
 
-        # Delete the selected memory
+        # Delete the memory
         delete_memory(memory_key)
 
-        print(f"{category.title()} memory deleted successfully.")
+        print(f"{memory_key.replace('_', ' ').title()} memory deleted successfully.")
 
         return True
 
@@ -434,29 +461,16 @@ while True:
     except Exception as e:
         print("Memory update error", e)
 
-
-messages = [
-    "I don't want you to remember my name anymore",
-    "I do not want you to remember my learning goal",
-    "I don't want you to remember my occupation",
+test_messages = [
+    "i don't want you yo remember my learning goals anymore",
+    "i dont want you to remeber my name",
+    "Forget my learning goal",
+    "I do not want you to remember my occupation",
+    "Hello, how are you?",
 ]
 
-pattern = (
-    r"i (?:don't|do not) want you to remember my "
-    r"(name|learning goal|learning style|occupation|interests)"
-)
-
-for message in messages:
-    match = re.search(pattern, message, re.IGNORECASE)
-
-    if match:
-        category = match.group(1)
-        memory_key = category.replace(" ", "_")
-
-        print(f"Detected memory: {memory_key}")
-
-    else:
-        print("No memory deletion request detected.")
-
+for message in test_messages:
+    result = detect_memory_delete_command(message)
+    print(f"{message} -> {result}")
 
 connection.close()
