@@ -112,16 +112,22 @@ def display_memories():
 
 
 def detect_memory_delete_command(message):
-    pattern = r"(forget|delete|remove).*learning\s+(style|preference)"
+
+    pattern = r"(forget|delete|remove).*?(name|learning goal|learning style|occupation|interests)"
 
     match = re.search(pattern, message, re.IGNORECASE)
 
-    return match is not None
+    if match:
+        return match.group(2)
+
+    return None
 
 
 def handle_memory_commands(user_message):
+
     message = user_message.lower().strip()
 
+    # Show saved memories
     if message in [
         "show my memories",
         "what do you remember about me",
@@ -129,19 +135,25 @@ def handle_memory_commands(user_message):
     ]:
         display_memories()
         return True
-    # Delete learning style command
-    if detect_memory_delete_command(message):
+
+    # Detect memory deletion requests
+    category = detect_memory_delete_command(message)
+
+    if category:
+        # Convert category into database key
+        memory_key = category.replace(" ", "_")
+
+        # Check whether the memory exists
         memories = dict(get_memories())
 
-        if "learning_style" not in memories:
-            print("No learning style memory was found.")
+        if memory_key not in memories:
+            print(f"No {category} memory was found.")
             return True
 
-        delete_memory("learning_style")
+        # Delete the selected memory
+        delete_memory(memory_key)
 
-        clear_conversation_history()
-
-        print("Your learning style and conversation history have been cleared.")
+        print(f"{category.title()} memory deleted successfully.")
 
         return True
 
