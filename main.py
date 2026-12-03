@@ -503,16 +503,4 @@ while True:
     except Exception as e:
         print("Memory update error", e)
 
-test_messages = [
-    "My learning goal has changed to Data Science and Machine Learning.",
-    "My occupation is now AI Engineer.",
-    "My interests should be Machine Learning.",
-    "My learning style has been updated to practical projects.",
-]
-
-for message in test_messages:
-    result = detect_memory_update_command(message)
-    print(f"{message} -> {result}")
-
-
 connection.close()
