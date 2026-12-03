@@ -177,7 +177,7 @@ def handle_memory_commands(user_message):
 
     message = user_message.lower().strip()
 
-    # Show saved memories
+    # 1. Display saved memories
     if message in [
         "show my memories",
         "what do you remember about me",
@@ -186,18 +186,34 @@ def handle_memory_commands(user_message):
         display_memories()
         return True
 
-    # Detect memory deletion request
+    # 2. Detect memory update requests
+    update_request = detect_memory_update_command(user_message)
+
+    if update_request:
+        memory_key, new_value = update_request
+
+        memories = dict(get_memories())
+
+        if memory_key not in memories:
+            print(f"No {memory_key.replace('_', ' ')} memory exists to update.")
+            return True
+
+        update_memory(memory_key, new_value)
+
+        print(f"{memory_key.replace('_', ' ').title()} updated successfully.")
+
+        return True
+
+    # 3. Detect memory deletion requests
     memory_key = detect_memory_delete_command(message)
 
     if memory_key:
         memories = dict(get_memories())
 
-        # Check whether memory exists
         if memory_key not in memories:
             print(f"No {memory_key.replace('_', ' ')} memory was found.")
             return True
 
-        # Delete the memory
         delete_memory(memory_key)
 
         print(f"{memory_key.replace('_', ' ').title()} memory deleted successfully.")
@@ -486,6 +502,17 @@ while True:
             print("Memory updated successfully.")
     except Exception as e:
         print("Memory update error", e)
+
+test_messages = [
+    "My learning goal has changed to Data Science and Machine Learning.",
+    "My occupation is now AI Engineer.",
+    "My interests should be Machine Learning.",
+    "My learning style has been updated to practical projects.",
+]
+
+for message in test_messages:
+    result = detect_memory_update_command(message)
+    print(f"{message} -> {result}")
 
 
 connection.close()
