@@ -88,3 +88,9 @@ target/
 
 # Virtual environment
 .venv/
+
+# SQLite database
+chat_history.db
+
+# Backup file
+main_backup.py
