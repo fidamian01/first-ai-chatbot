@@ -153,6 +153,26 @@ def detect_memory_delete_command(message):
     return None
 
 
+def detect_memory_update_command(message):
+
+    pattern = (
+        r"\bmy\s+"
+        r"(name|learning goal|learning style|occupation|interests)"
+        r"\s+(?:has changed to|is now|should be|has been updated to)"
+        r"\s+(.+?)\s*[.!?]*$"
+    )
+
+    match = re.search(pattern, message, re.IGNORECASE)
+
+    if match:
+        memory_key = match.group(1).replace(" ", "_")
+        new_value = match.group(2).strip()
+
+        return memory_key, new_value
+
+    return None
+
+
 def handle_memory_commands(user_message):
 
     message = user_message.lower().strip()
@@ -349,6 +369,12 @@ for role, message in saved_messages:
     if "practical coding exercises" in message.lower():
         print(role, message)
 
+save_memory("learning_goal", "Python and AI Engineering")
+
+update_memory("learning_goal", "Data Science and Machine Learning")
+
+print(get_memories())
+
 # Chatbot personality
 system_instruction = """
 You are a friendly and patient Python and AI Engineering tutor.
@@ -461,16 +487,5 @@ while True:
     except Exception as e:
         print("Memory update error", e)
 
-test_messages = [
-    "i don't want you yo remember my learning goals anymore",
-    "i dont want you to remeber my name",
-    "Forget my learning goal",
-    "I do not want you to remember my occupation",
-    "Hello, how are you?",
-]
-
-for message in test_messages:
-    result = detect_memory_delete_command(message)
-    print(f"{message} -> {result}")
 
 connection.close()
