@@ -363,13 +363,6 @@ def update_user_memories(user_message):
     return validated_data
 
 
-# Temporary memory test
-save_memory("name", "Ini")
-save_memory("learning_goal", "Python and AI Engineering")
-
-print("Saved user memories:")
-print(get_memories())
-
 # Conversation memory
 conversation_history = []
 saved_messages = connection.execute(
@@ -381,15 +374,6 @@ for role, message in saved_messages:
     conversation_history.append({"role": role, "parts": [{"text": message}]})
 print(f"Loaded {len(conversation_history)} previous messages.")
 
-for role, message in saved_messages:
-    if "practical coding exercises" in message.lower():
-        print(role, message)
-
-save_memory("learning_goal", "Python and AI Engineering")
-
-update_memory("learning_goal", "Data Science and Machine Learning")
-
-print(get_memories())
 
 # Chatbot personality
 system_instruction = """
