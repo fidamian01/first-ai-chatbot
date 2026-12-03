@@ -55,6 +55,7 @@ def save_memory(key, value):
         """,
         (key, value),
     )
+    connection.commit()
 
 
 def delete_memory(key):
